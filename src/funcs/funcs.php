@@ -1,9 +1,25 @@
 <?php
 session_start();
-$servername = "localhost";
-$username = "root";
-$password = "";
-/*************************Year*************************/
+
+// 1. Get database credentials from Home Assistant Add-on environment variables
+$servername = getenv('DB_HOST');
+$username   = getenv('DB_USER');
+$password   = getenv('DB_PASS');
+$dbname     = getenv('DB_NAME');
+
+// 2. Check if DB_NAME is set. If not, fail hard.
+if (empty($dbname)) {
+    // Send HTTP 500 Server Error (for AJAX .fail() handling)
+    http_response_code(500); 
+    
+    // Stop script and return a clear JSON error
+    die(json_encode([
+        "status" => "error",
+        "message" => "Configuration Error: 'DB_NAME' is not set. " . 
+                     "Please configure this in the Add-on configuration tab in Home Assistant."
+    ]));
+}
+
 if (isset($_GET['yearRequest'])) {
     echo $_SESSION['year'];
 }
@@ -11,8 +27,6 @@ if (isset($_GET['yearChange'])) {
     $_SESSION['year'] = $_GET['yearChange'];
     echo $_GET['yearChange'];
 }
-/*************************Year*************************/
-/*************************Month*************************/
 if (isset($_GET['monthRequest'])) {
     echo $_SESSION['month'];
 }
@@ -20,21 +34,15 @@ if (isset($_GET['monthChange'])) {
     $_SESSION['month'] = $_GET['monthChange'];
     echo $_GET['monthChange'];
 }
-/*************************Month*************************/
-/*************************View*************************/
 if (isset($_GET['viewRequest'])) {
     echo $_SESSION['view'];
 }
 if (isset($_GET['viewChange'])) {
     $_SESSION['view'] = $_GET['viewChange'];
 }
-/*************************View*************************/
-/*************************First Entry*************************/
 if (isset($_GET['firstEntryRequest'])) {
     echo $_SESSION['firstEntry'];
 }
-/*************************First Entry*************************/
-/*************************Admin*************************/
 if (isset($_GET['adminRequest'])) {
     echo $_SESSION['admin'];
 }
@@ -44,205 +52,206 @@ if (isset($_GET['adminLogged'])) {
 if (isset($_GET['logout'])) {
     $_SESSION['admin'] = "false";
 }
-/*************************Admin*************************/
-/*************************BBDD Check and Creation*************************/
+
+// 3. Database Checks
 if (isset($_GET['checkBBDD'])) {
     try {
-        $conn = new PDO("mysql:host=$servername", $username, $password);
+        // Try to connect directly to the DB
+        $conn = new PDO("mysql:host=$servername;dbname=$dbname", $username, $password);
         $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        $stmt = $conn->query("SELECT COUNT(*) FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = 'plainer'");
-        echo $stmt->fetchColumn();
-        $conn = null;
-    }
-    catch(PDOException $e) {
-        echo "Conexión fallida: " . $e->getMessage();
-    }
-}
-if (isset($_GET['createBBDD'])) {
-    $advices = "";
-    try {
-        $conn = new PDO("mysql:host=$servername", $username, $password);
-        $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        try {
-            $sql = "CREATE DATABASE plainer";
-            //Se usa exec() porque no retorna valores
-            if ($conn->exec($sql) == 1) {
-                $advices .= "Base de datos creada con éxito\n";
-            }
-            $sql = "CREATE TABLE plainer.events (
-                        id INT(6) AUTO_INCREMENT PRIMARY KEY,
-                        date VARCHAR(30) NOT NULL,
-                        event VARCHAR(200) NOT NULL,
-                        hours VARCHAR(500) NOT NULL,
-                        color VARCHAR(20) NOT NULL
-                    )";
-            if ($conn->exec($sql) == 1) {
-                $advices .= "Tabla events creada con éxito\n";
-            }
-            $sql = "CREATE TABLE plainer.users (
-                user VARCHAR(30) NOT NULL,
-                password VARCHAR(255) NOT NULL
-            )";
-            if ($conn->exec($sql) == 1) {
-                $advices .= "Tabla users creada con éxito\n";
-            }
-            try {
-                $hashPassword = password_hash("admin", PASSWORD_DEFAULT);
-                $sql = "INSERT INTO plainer.users (user, password)
-                VALUES(\"admin\", '" . $hashPassword . "')";
-                if ($conn->exec($sql) > 0) {
-                    $advices .= "Usuario añadido con éxito\n";
-                }
-            } catch (PDOException $error) {
-                $advices .= "Error: " . $sql . "\n" . $error->getMessage() . "\n";
-            }
-        } catch(PDOException $e) {
-            $advices .= "Fallo al crear la base de datos " . $e->getMessage() . "\n";
-        }
+        
+        // Connection successful = DB exists
+        echo "1";
         $conn = null;
 
     } catch(PDOException $e) {
-        $advices .= "Conexión fallida: " . $e->getMessage() . "\n";
+        if ($e->getCode() == 1049) {
+            // Error 1049: Unknown database
+            echo "0";
+        } else {
+            // Other error (credentials, host, etc.)
+            echo "Connection failed: " . $e->getMessage();
+        }
+    }
+}
+
+// This 'createBBDD' call now only *verifies* that tables exist (no CREATE, no INSERT)
+if (isset($_GET['createBBDD'])) {
+    $advices = "";
+    try {
+        // 1. Connect to the (must-exist) DB
+        $conn = new PDO("mysql:host=$servername;dbname=$dbname", $username, $password);
+        $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $advices .= "Connected to database '$dbname'.\n";
+
+        // 2. Verify that 'events' and 'users' tables exist
+        try {
+            // Simple query. Will throw an exception if table doesn't exist.
+            $conn->query("SELECT 1 FROM events LIMIT 1");
+            $advices .= "Table 'events' found.\n";
+            
+            $conn->query("SELECT 1 FROM users LIMIT 1");
+            $advices .= "Table 'users' found.\n";
+
+            $advices .= "Table verification complete. System is ready.\n";
+
+        } catch (PDOException $e) {
+            // Error 42S02: Table not found
+            if ($e->getCode() == '42S02') {
+                $advices .= "ERROR: Tables not found.\n";
+                $advices .= "One or both tables ('events', 'users') do not exist in '$dbname'.\n";
+                $advices .= "Please create them manually before continuing.\n";
+            } else {
+                $advices .= "Unexpected error while verifying tables: " . $e->getMessage() . "\n";
+            }
+        }
+        
+        $conn = null;
+
+    } catch(PDOException $e) {
+        // General connection error
+        $advices .= "Connection failed to '$dbname': " . $e->getMessage() . "\n";
     }
     echo $advices;
 }
-/*************************BBDD Check and Creation*************************/
-/*************************BBDD Query*************************/
+
+// 4. Database API Endpoints (Using Prepared Statements)
 if (isset($_GET['queryAll'])) {
     $dates = array();
     try {
-        $conn = new PDO("mysql:host=$servername;dbname=plainer", $username, $password);
+        $conn = new PDO("mysql:host=$servername;dbname=$dbname", $username, $password);
         $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
         $sql = "SELECT * FROM events";
         $events = $conn->query($sql);
         foreach($events as $row) {
-            array_push($dates, array(
-                "id" => $row['id'],
-                "date" => $row['date'],
-                "event" => $row['event'],
-                "hours" => $row['hours'],
-                "color" => $row['color']
-            ));
+            array_push($dates, $row);
         }
         echo json_encode($dates);
 
     } catch(PDOException $e) {
-        echo "Conexión fallida: " . $e->getMessage();
+        echo "Connection failed: " . $e->getMessage();
     }
     $conn = null;
 }
+
 if (isset($_GET['queryDay'])) {
     $data = array();
     try {
-        $conn = new PDO("mysql:host=$servername;dbname=plainer", $username, $password);
+        $conn = new PDO("mysql:host=$servername;dbname=$dbname", $username, $password);
         $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-        $sql = "SELECT * FROM events WHERE date = '" . $_GET['queryDay'] . "'";
-        $day = $conn->query($sql);
-        foreach($day as $row) {
-            array_push($data, array(
-                "id" => $row['id'],
-                "date" => $row['date'],
-                "event" => $row['event'],
-                "hours" => $row['hours'],
-                "color" => $row['color']
-            ));
-        }
-        echo json_encode($data);
+        $stmt = $conn->prepare("SELECT * FROM events WHERE date = ?");
+        $stmt->execute([$_GET['queryDay']]);
+        $day = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+        echo json_encode($day);
 
     } catch(PDOException $e) {
-        echo "Conexión fallida: " . $e->getMessage();
+        echo "Connection failed: " . $e->getMessage();
     }
     $conn = null;
 }
+
 if (isset($_GET['queryUser'])) {
     $loginObj = json_decode($_GET['queryUser']);
     try {
-        $conn = new PDO("mysql:host=$servername;dbname=plainer", $username, $password);
+        $conn = new PDO("mysql:host=$servername;dbname=$dbname", $username, $password);
         $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-        $sql = "SELECT password FROM users WHERE user = '" . $loginObj->user . "'";
-        $login = $conn->query($sql);
-        $result = $login->fetch(PDO::FETCH_ASSOC);
-        if (password_verify($loginObj->password, $result['password'])) {
+        $stmt = $conn->prepare("SELECT password FROM users WHERE user = ?");
+        $stmt->execute([$loginObj->user]);
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($result && password_verify($loginObj->password, $result['password'])) {
             echo "1";
         } else {
             echo "0";
         }
 
     } catch(PDOException $e) {
-        echo "Conexión fallida: " . $e->getMessage();
+        echo "Connection failed: " . $e->getMessage();
     }
     $conn = null;
 }
+
 if (isset($_GET['insertEvent'])) {
     $objInsertion = json_decode($_GET['insertEvent']);
     try {
-        $conn = new PDO("mysql:host=$servername;dbname=plainer", $username, $password);
+        $conn = new PDO("mysql:host=$servername;dbname=$dbname", $username, $password);
         $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-        $sql = "INSERT INTO events (date, event, hours, color)
-                VALUES ('" . $objInsertion->date . "', '" . $objInsertion->event . "', '" . $objInsertion->hours . "', '" . $objInsertion->color . "')";
-        $conn->exec($sql);
+        $sql = "INSERT INTO events (date, event, hours, color) VALUES (?, ?, ?, ?)";
+        $stmt = $conn->prepare($sql);
+        $stmt->execute([
+            $objInsertion->date,
+            $objInsertion->event,
+            $objInsertion->hours,
+            $objInsertion->color
+        ]);
 
     } catch(PDOException $e) {
         echo $sql . "\n" . $e->getMessage();
     }
     $conn = null;
 }
+
 if (isset($_GET['deleteEvent'])) {
     try {
-        $conn = new PDO("mysql:host=$servername;dbname=plainer", $username, $password);
+        $conn = new PDO("mysql:host=$servername;dbname=$dbname", $username, $password);
         $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-        $sql = "DELETE FROM events WHERE id=" . $_GET['deleteEvent'];
-        $conn->exec($sql);
+        $sql = "DELETE FROM events WHERE id = ?";
+        $stmt = $conn->prepare($sql);
+        $stmt->execute([$_GET['deleteEvent']]);
 
     } catch(PDOException $e) {
         echo $sql . "\n" . $e->getMessage();
     }
     $conn = null;
 }
+
 if (isset($_GET['editEvent'])) {
     $objUpdate = json_decode($_GET['editEvent']);
     try {
-        $conn = new PDO("mysql:host=$servername;dbname=plainer", $username, $password);
+        $conn = new PDO("mysql:host=$servername;dbname=$dbname", $username, $password);
         $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-        $sql = "UPDATE events SET event = '" . $objUpdate->event . "', hours='" . $objUpdate->hours . "', color='" . $objUpdate->color . "' WHERE id=" . $objUpdate->id;
-        $conn->exec($sql);
+        $sql = "UPDATE events SET event = ?, hours = ?, color = ? WHERE id = ?";
+        $stmt = $conn->prepare($sql);
+        $stmt->execute([
+            $objUpdate->event,
+            $objUpdate->hours,
+            $objUpdate->color,
+            $objUpdate->id
+        ]);
 
     } catch(PDOException $e) {
         echo $sql . "\n" . $e->getMessage();
     }
     $conn = null;
 }
+
 if (isset($_GET['eventsQuery'])) {
     $objEventsQuery = json_decode($_GET['eventsQuery']);
     $eventsData = array();
     try {
-        $conn = new PDO("mysql:host=$servername;dbname=plainer", $username, $password);
+        $conn = new PDO("mysql:host=$servername;dbname=$dbname", $username, $password);
         $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
-        $sql = "SELECT * FROM events WHERE date >= CAST('" . $objEventsQuery->from . "' AS UNSIGNED)
-                AND date <= CAST('" . $objEventsQuery->to . "' AS UNSIGNED) ORDER BY CAST(date AS UNSIGNED) ASC";
-        $eventsQuery = $conn->query($sql);
-        foreach($eventsQuery as $row) {
-            array_push($eventsData, array(
-                "id" => $row['id'],
-                "date" => $row['date'],
-                "event" => $row['event'],
-                "hours" => $row['hours'],
-                "color" => $row['color']
-            ));
-        }
+        
+        $sql = "SELECT * FROM events WHERE date >= ? AND date <= ? ORDER BY CAST(date AS UNSIGNED) ASC";
+        $stmt = $conn->prepare($sql);
+        $stmt->execute([
+            $objEventsQuery->from,
+            $objEventsQuery->to
+        ]);
+        
+        $eventsData = $stmt->fetchAll(PDO::FETCH_ASSOC);
         echo json_encode($eventsData);
 
     } catch(PDOException $e) {
-        echo $sql . "\n" . $e->getMessage();
+        echo "Error: " . $e->getMessage();
     }
     $conn = null;
 }
-/*************************BBDD Query*************************/
 ?>
