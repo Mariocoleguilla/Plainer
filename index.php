@@ -1058,7 +1058,7 @@ if (!isset($_SESSION['view'])) {
                                     $("#eventsBlockquote").html("Resultado de la búsqueda:<br/>" + retreivedEvents.length + " resultados");
                                     $.get("./src/funcs/funcs.php?adminRequest", function () {}).done(function (data) {
                                         if (retreivedEvents == "[]") {
-                                            $(".yearEventsContainer").append("<div id='events-not-found'><span class='pulse'>No existen eventos para éste rango de fechas</span></div>").hide().fadeIn();
+                                            $(".yearEventsContainer").append("<div id='events-not-found'><span class='pulse'>No existen eventos para este rango de fechas</span></div>").hide().fadeIn();
                                         } else {
                                             if (data == "true") {
                                                 for (var i = 0; i < retreivedEvents.length; i++) {

@@ -12,23 +12,23 @@ function escapeHtml(value) {
 /**********************Global variables**********************/
 var footer =
     '<div class="page-footer red">' +
-        '<div class="container">' +
-            '<div class="row">' +
-                '<div class="col l6 s12">' +
-                    '<h5 class="white-text">Sobre el nombre</h5>' +
-                    '<p id="aboutName" class="grey-text text-lighten-4">El nombre de "Plainer" aparece como combinación de la palabra Plain (de diseño simple y plano) y Planner (de planeador de eventos), al igual que la ' +
-                    'propia palabra como tal (simple, escueto o evidente) que ayuda a reflejar el objetivo de la aplicación</p>' +
-                '</div>' +
-                '<div class="col l4 offset-l2 s12">' +
-                    '<h5 class="white-text">Acerca de Plainer</h5>' +
-                    '<p id="about">Plainer es una aplicación diseñada con el proyecto final del ciclo superior de Desarrollo de Aplicaciones Web como objetivo</p>' +
-                '</div>' +
-            '</div>' +
-        '</div>' +
-        '<div class="footer-copyright">' +
-            '<div class="container"> © 2018 Mario GF' +
-            '</div>' +
-        '</div>' +
+    '<div class="container">' +
+    '<div class="row">' +
+    '<div class="col l6 s12">' +
+    '<h5 class="white-text">Sobre el nombre</h5>' +
+    '<p id="aboutName" class="grey-text text-lighten-4">El nombre de "Plainer" aparece como combinación de la palabra Plain (de diseño simple y plano) y Planner (de planeador de eventos), al igual que la ' +
+    'propia palabra como tal (simple, escueto o evidente) que ayuda a reflejar el objetivo de la aplicación</p>' +
+    '</div>' +
+    '<div class="col l4 offset-l2 s12">' +
+    '<h5 class="white-text">Acerca de Plainer</h5>' +
+    '<p id="about">Plainer es una aplicación diseñada con el proyecto final del ciclo superior de Desarrollo de Aplicaciones Web como objetivo</p>' +
+    '</div>' +
+    '</div>' +
+    '</div>' +
+    '<div class="footer-copyright">' +
+    '<div class="container"> © 2018 Mario GF' +
+    '</div>' +
+    '</div>' +
     '</div>';
 /**********************Global variables**********************/
 /**********************Month Hover**********************/
@@ -193,9 +193,9 @@ function loginEnable() {
 }
 
 function addPulseHover() {
-    $(".waves-effect").not(".modal-close").not("#initModalClose").not("#addEventButton").hover(function() {
+    $(".waves-effect").not(".modal-close").not("#initModalClose").not("#addEventButton").hover(function () {
         $(this).addClass("pulse");
-    }, function() {
+    }, function () {
         $(this).removeClass("pulse");
     });
 }
@@ -239,9 +239,9 @@ function colorTraductor(color) {
 /**********************Color Traductor**********************/
 /**********************BBDD Check and Creation**********************/
 function checkBBDD() {
-    $.get("./src/funcs/funcs.php?checkBBDD", function () {}).done(function (data) {
+    $.get("./src/funcs/funcs.php?checkBBDD", function () { }).done(function (data) {
         if (data == "0") {
-            $.get("./src/funcs/funcs.php?createBBDD", function () {}).done(function (data) {
+            $.get("./src/funcs/funcs.php?createBBDD", function () { }).done(function (data) {
                 console.log(data);
             });
         }
@@ -253,15 +253,15 @@ function queryDay(date) {
     var receivedData;
     var adminStatus;
     $("#eventsContainer").html("");
-    $.get("./src/funcs/funcs.php?queryDay=" + date, function () {}).done(function (data) {
+    $.get("./src/funcs/funcs.php?queryDay=" + date, function () { }).done(function (data) {
         receivedData = data;
-        $.get("./src/funcs/funcs.php?adminRequest", function () {}).done(function (data) {
+        $.get("./src/funcs/funcs.php?adminRequest", function () { }).done(function (data) {
             adminStatus = data;
             if (receivedData != "[]") {
                 if (adminStatus == "true") {
                     for (var i = 0; i < JSON.parse(receivedData).length; i++) {
                         var iteratedHours = new Array();
-                        $.each(JSON.parse(JSON.parse(receivedData)[i].hours.replace(/'/g, '"')), function(index, value) {
+                        $.each(JSON.parse(JSON.parse(receivedData)[i].hours.replace(/'/g, '"')), function (index, value) {
                             if (value == "true") {
                                 iteratedHours.push(index);
                             }
@@ -274,9 +274,9 @@ function queryDay(date) {
                     }
                     $(".remove-event-button").off();
                     $(".remove-event-button").click(function (event) {
-                        $.get("./src/funcs/funcs.php?deleteEvent=" + $(this).attr("id").substr(13, $(this).attr("id").length), function () {}).done(function (data) {
-                            M.toast({html: 'Evento eliminado'});
-                            $.get("./src/funcs/funcs.php?viewRequest", function () {}).done(function (data) {
+                        $.get("./src/funcs/funcs.php?deleteEvent=" + $(this).attr("id").substr(13, $(this).attr("id").length), function () { }).done(function (data) {
+                            M.toast({ html: 'Evento eliminado' });
+                            $.get("./src/funcs/funcs.php?viewRequest", function () { }).done(function (data) {
                                 $("#daysModal2").modal("close");
                                 switch (data) {
                                     case "year":
@@ -301,7 +301,7 @@ function queryDay(date) {
                     $(".edit-event-button").click(function (event) {
                         $("#daysModal2").modal("close");
                         var hoursArray = new Array();
-                        $.each(JSON.parse(JSON.parse($(this).attr("data-edit")).hours), function(index, value) {
+                        $.each(JSON.parse(JSON.parse($(this).attr("data-edit")).hours), function (index, value) {
                             if (value == "true") {
                                 hoursArray.push(index + ".00");
                             }
@@ -314,14 +314,14 @@ function queryDay(date) {
                         $("#editEventAdvices").text("");
                         $("#editDaySpecified").text("Se va editar un evento para el " + $(this).parent().parent().parent().parent().find("#card-title1").text());
                         $("#editColorSelectContainer").find("li").each(function (index, value) {
-                                $(this).find("span").addClass($("#editColorSelect").find("option").eq(index).val() + " white-text");
+                            $(this).find("span").addClass($("#editColorSelect").find("option").eq(index).val() + " white-text");
                         });
                         $("#idInputEditHidden").val(JSON.parse($(this).attr("data-edit")).id);
                         $("#dateInputEditHidden").val(JSON.parse($(this).attr("data-edit")).date);
-                        setTimeout(function() {$("#editEventModal").modal("open");}, 400);
+                        setTimeout(function () { $("#editEventModal").modal("open"); }, 400);
                     });
                     $("#editEventFinalButton").off();
-                    $("#editEventFinalButton").click(function() {
+                    $("#editEventFinalButton").click(function () {
                         var advices = "";
                         if ($("#editEventNameInput").val() == "") {
                             advices += "Introduce un nombre de evento";
@@ -371,10 +371,10 @@ function queryDay(date) {
                                 hours: JSON.stringify(obj),
                                 color: $("#editColorSelect").val()
                             });
-                            $.get("./src/funcs/funcs.php?editEvent=" + insert, function () {}).done(function (data) {
+                            $.get("./src/funcs/funcs.php?editEvent=" + insert, function () { }).done(function (data) {
                                 $("#editEventModal").modal("close");
                                 $("#daysModal2").modal("close");
-                                $.get("./src/funcs/funcs.php?viewRequest", function () {}).done(function (data) {
+                                $.get("./src/funcs/funcs.php?viewRequest", function () { }).done(function (data) {
                                     switch (data) {
                                         case "year":
                                             yearView();
@@ -387,7 +387,7 @@ function queryDay(date) {
                                             $("#findEventsButton").trigger("click");
                                             break;
                                     }
-                                    M.toast({html: 'Evento editado'});
+                                    M.toast({ html: 'Evento editado' });
                                 });
                             });
                         } else {
@@ -398,7 +398,7 @@ function queryDay(date) {
                 } else {
                     for (var i = 0; i < JSON.parse(receivedData).length; i++) {
                         var iteratedHours = new Array();
-                        $.each(JSON.parse(JSON.parse(receivedData)[i].hours.replace(/'/g, '"')), function(index, value) {
+                        $.each(JSON.parse(JSON.parse(receivedData)[i].hours.replace(/'/g, '"')), function (index, value) {
                             if (value == "true") {
                                 iteratedHours.push(index);
                             }
@@ -413,7 +413,7 @@ function queryDay(date) {
                 $(".remove-event-button").tooltip();
                 $(".edit-event-button").tooltip();
             } else {
-                $("#eventsContainer").append("<div class='emptyEvent'><span>No hay eventos para éste dia</span></div>");
+                $("#eventsContainer").append("<div class='emptyEvent'><span>No hay eventos para este dia</span></div>");
             }
             $("#roundedPreloader").fadeOut();
         });
@@ -441,9 +441,9 @@ function yearView() {
     $("#eventsBlockquote").text("");
     $(".flex-container.main-calendar").html("");
     $("#infoFeatureDiscovery").find("div").html("<h5>Mantén la tecla CTRL</h5><p>Para seleccionar solo meses y semanas</p><h5>Mantén la tecla Shift</h5><p>Para seleccionar solo los meses</p>");
-    $.get("./src/funcs/funcs.php?yearRequest", function () {}).done(function (data) {
+    $.get("./src/funcs/funcs.php?yearRequest", function () { }).done(function (data) {
         year = parseInt(data);
-        $.get("./src/funcs/funcs.php?adminRequest", function () {}).done(function (data) {
+        $.get("./src/funcs/funcs.php?adminRequest", function () { }).done(function (data) {
             if (data == "true") {
                 $(".adminElements").show();
             } else {
@@ -496,7 +496,7 @@ function yearView() {
                 if (i == 0) {
                     var previousMonthDays = (moment("01-12-" + year, "DD-MM-YYYY").daysInMonth() - param) + 1;
                 } else {
-                    var previousMonthDays = (moment("01-" + i + "-" + year,"DD-MM-YYYY").daysInMonth() - param) + 1;
+                    var previousMonthDays = (moment("01-" + i + "-" + year, "DD-MM-YYYY").daysInMonth() - param) + 1;
                 }
                 for (var j = 0; j < param; j++) {
                     $(".row.week-row").last().append("<div class='col custom7'><span class='disabledDays'>" + previousMonthDays + "</span></div>");
@@ -524,7 +524,7 @@ function yearView() {
             presentDay.addClass("presentDay");
             //Se asignan clases e ids a diversos elementos
             assignment();
-            $.get("./src/funcs/funcs.php?queryAll", function () {}).done(function (data) {
+            $.get("./src/funcs/funcs.php?queryAll", function () { }).done(function (data) {
                 var dates = JSON.parse(data);
                 var firstColor, secondColor;
                 for (var i = 0; i < dates.length; i++) {
@@ -556,64 +556,64 @@ function yearView() {
                         }
                     }
                 }
-            //Eventos
-            $(".days").click(function (event) {
-                event.stopPropagation(); //Para evitar que salte el evento de la semana
-                $("#roundedPreloader").show();
-                $("#daysModal2 .card-reveal").attr("id", "card-day" + $(this).attr("id"));
-                //Si se hace click en un día después de haber desplegado el reveal anteriormente, lo cierra para éste nuevo día clickado
-                if ($("#daysModal2 .card-reveal").attr("style") == "display: block; transform: translateY(-100%);") {
-                    $("#closeCardReveal").click();
-                }
-                $("#daysModal2").find("#card-title1").text(fullWeekDays[moment(parseInt($(this).attr("id"))).weekday()] + " " + moment(parseInt($(this).attr("id"))).format("D") + " de " + moment(parseInt($(this).attr("id"))).format("MMMM") + " de " + moment(parseInt($(this).attr("id"))).year());
-                $("#daysModal2").find("#card-title2").text(fullWeekDays[moment(parseInt($(this).attr("id"))).weekday()] + " " + moment(parseInt($(this).attr("id"))).format("D") + " de " + moment(parseInt($(this).attr("id"))).format("MMMM") + " de " + moment(parseInt($(this).attr("id"))).year());
-                queryDay($(event.target).attr("id"));
-                $("#daysModal2").modal("open");
-            });
-            $(".month").mouseover(function (event) {
-                monthMouseOver(event);
-            });
-
-            $(".month").mouseout(function (event) {
-                monthMouseOut(event);
-            });
-            $(".month").click(function (event) {
-                var month;
-                if ($(event.target).hasClass("month") || $(event.target).hasClass("month-name")) {
-                    month = moment("01-" + (parseInt($(this).attr("id")) + 1) + "-" + year, "DD-MM-YYYY").format("M");
-                } else if ($(event.target).hasClass("week-days")) { //Para que se dispare cuando no saltan los días y se hace click en ellos (ctrlKey)
-                    month = moment("01-" + (parseInt($(event.target).parent().prev().parent().attr("id")) + 1) + "-" + year, "DD-MM-YYYY").format("M");
-                }
-                $.get("./src/funcs/funcs.php?monthChange=" + parseInt(month) + "&viewChange=month", function () {}).done(function () {
-                    $("#year").fadeOut(200);
-                    $(".flex-container.main-calendar").fadeOut(200);
-                    setTimeout(function () {
-                        monthView();
-                        $("#viewSelect").val("month");
-                        $("#viewSelect").formSelect();
-                        $(".flex-container.main-calendar").fadeIn(200)
-                    }, 200);
+                //Eventos
+                $(".days").click(function (event) {
+                    event.stopPropagation(); //Para evitar que salte el evento de la semana
+                    $("#roundedPreloader").show();
+                    $("#daysModal2 .card-reveal").attr("id", "card-day" + $(this).attr("id"));
+                    //Si se hace click en un día después de haber desplegado el reveal anteriormente, lo cierra para este nuevo día clicado
+                    if ($("#daysModal2 .card-reveal").attr("style") == "display: block; transform: translateY(-100%);") {
+                        $("#closeCardReveal").click();
+                    }
+                    $("#daysModal2").find("#card-title1").text(fullWeekDays[moment(parseInt($(this).attr("id"))).weekday()] + " " + moment(parseInt($(this).attr("id"))).format("D") + " de " + moment(parseInt($(this).attr("id"))).format("MMMM") + " de " + moment(parseInt($(this).attr("id"))).year());
+                    $("#daysModal2").find("#card-title2").text(fullWeekDays[moment(parseInt($(this).attr("id"))).weekday()] + " " + moment(parseInt($(this).attr("id"))).format("D") + " de " + moment(parseInt($(this).attr("id"))).format("MMMM") + " de " + moment(parseInt($(this).attr("id"))).year());
+                    queryDay($(event.target).attr("id"));
+                    $("#daysModal2").modal("open");
                 });
-            });
-            $(document).mousemove(function (event) {
-                if (event.ctrlKey) {
-                    $(".days").css("pointer-events", "none");
-                } else {
-                    $(".days").css("pointer-events", "");
-                }
+                $(".month").mouseover(function (event) {
+                    monthMouseOver(event);
+                });
 
-                if (event.shiftKey) {
-                    $(".week-row").css("pointer-events", "none");
-                } else {
-                    $(".week-row").css("pointer-events", "");
-                }
-                //Una medida más para prevenir que algún mes se quede seleccionado depués de hacer hover
-                if ($(event.target).prop("tagName") == "MAIN" || $(event.target).attr("id") == "year") {
-                    $(".month").not($(event.target)).css("background-color", "");
-                    $(".month").not($(event.target)).css("transform", "scale(1)");
-                }
-            });
-            $(".week-row").hover(function (event) {
+                $(".month").mouseout(function (event) {
+                    monthMouseOut(event);
+                });
+                $(".month").click(function (event) {
+                    var month;
+                    if ($(event.target).hasClass("month") || $(event.target).hasClass("month-name")) {
+                        month = moment("01-" + (parseInt($(this).attr("id")) + 1) + "-" + year, "DD-MM-YYYY").format("M");
+                    } else if ($(event.target).hasClass("week-days")) { //Para que se dispare cuando no saltan los días y se hace click en ellos (ctrlKey)
+                        month = moment("01-" + (parseInt($(event.target).parent().prev().parent().attr("id")) + 1) + "-" + year, "DD-MM-YYYY").format("M");
+                    }
+                    $.get("./src/funcs/funcs.php?monthChange=" + parseInt(month) + "&viewChange=month", function () { }).done(function () {
+                        $("#year").fadeOut(200);
+                        $(".flex-container.main-calendar").fadeOut(200);
+                        setTimeout(function () {
+                            monthView();
+                            $("#viewSelect").val("month");
+                            $("#viewSelect").formSelect();
+                            $(".flex-container.main-calendar").fadeIn(200)
+                        }, 200);
+                    });
+                });
+                $(document).mousemove(function (event) {
+                    if (event.ctrlKey) {
+                        $(".days").css("pointer-events", "none");
+                    } else {
+                        $(".days").css("pointer-events", "");
+                    }
+
+                    if (event.shiftKey) {
+                        $(".week-row").css("pointer-events", "none");
+                    } else {
+                        $(".week-row").css("pointer-events", "");
+                    }
+                    //Una medida más para prevenir que algún mes se quede seleccionado depués de hacer hover
+                    if ($(event.target).prop("tagName") == "MAIN" || $(event.target).attr("id") == "year") {
+                        $(".month").not($(event.target)).css("background-color", "");
+                        $(".month").not($(event.target)).css("transform", "scale(1)");
+                    }
+                });
+                $(".week-row").hover(function (event) {
                     if ($(this).parent().parent().prev().find(".disabled-weeks").prev().find(".days").length > 0) {
                         if ($(this).parent().parent().prev().find(".disabled-weeks").length > 1) {
                             if (moment(parseInt($(this).parent().parent().prev().find(".disabled-weeks").eq(1).prev().prev().find(".days").attr("id"))).week() + 2 == moment(parseInt($(this).find(".days").first().attr("id"))).week()) {
@@ -629,22 +629,22 @@ function yearView() {
                         }
                     }
                 },
-                function (event) {
-                    if ($(this).parent().parent().prev().find(".disabled-weeks").prev().find(".days").length > 0) {
-                        if ($(this).parent().parent().prev().find(".disabled-weeks").length >1) {
-                            if (moment(parseInt($(this).parent().parent().prev().find(".disabled-weeks").eq(1).prev().prev().find(".days").attr("id"))).week() + 2 == moment(parseInt($(this).find(".days").first().attr("id"))).week()) {
-                                $(this).parent().parent().prev().find(".disabled-weeks").eq(1).removeClass("manualRowHover");
-                            }
-                            if (moment(parseInt($(this).parent().parent().prev().find(".disabled-weeks").eq(0).prev().prev().find(".days").attr("id"))).week() + 2 == moment(parseInt($(this).find(".days").first().attr("id"))).week()) {
-                                $(this).parent().parent().prev().find(".disabled-weeks").eq(0).removeClass("manualRowHover");
-                            }
-                        } else {
-                            if (moment(parseInt($(this).parent().parent().prev().find(".disabled-weeks").prev().find(".days").attr("id"))).week() + 1 == moment(parseInt($(this).find(".days").first().attr("id"))).week()) {
-                                $(this).parent().parent().prev().find(".disabled-weeks").removeClass("manualRowHover");
+                    function (event) {
+                        if ($(this).parent().parent().prev().find(".disabled-weeks").prev().find(".days").length > 0) {
+                            if ($(this).parent().parent().prev().find(".disabled-weeks").length > 1) {
+                                if (moment(parseInt($(this).parent().parent().prev().find(".disabled-weeks").eq(1).prev().prev().find(".days").attr("id"))).week() + 2 == moment(parseInt($(this).find(".days").first().attr("id"))).week()) {
+                                    $(this).parent().parent().prev().find(".disabled-weeks").eq(1).removeClass("manualRowHover");
+                                }
+                                if (moment(parseInt($(this).parent().parent().prev().find(".disabled-weeks").eq(0).prev().prev().find(".days").attr("id"))).week() + 2 == moment(parseInt($(this).find(".days").first().attr("id"))).week()) {
+                                    $(this).parent().parent().prev().find(".disabled-weeks").eq(0).removeClass("manualRowHover");
+                                }
+                            } else {
+                                if (moment(parseInt($(this).parent().parent().prev().find(".disabled-weeks").prev().find(".days").attr("id"))).week() + 1 == moment(parseInt($(this).find(".days").first().attr("id"))).week()) {
+                                    $(this).parent().parent().prev().find(".disabled-weeks").removeClass("manualRowHover");
+                                }
                             }
                         }
-                    }
-                });
+                    });
 
                 $(".week-row").click(function (event) {
                     event.stopPropagation(); //Para que no se propage el click al evento de click de .month (var month daría undefined)
@@ -726,7 +726,7 @@ function yearView() {
                         }
                     }
                     $("#bottomModal").find("span").each(function (index, value) {
-                        $.get("./src/funcs/funcs.php?queryDay=" + $(this).attr("id").substr(8, $(this).attr("id").length), function () {}).done(function (data) {
+                        $.get("./src/funcs/funcs.php?queryDay=" + $(this).attr("id").substr(8, $(this).attr("id").length), function () { }).done(function (data) {
                             if (data != "[]") {
                                 var firstColor, secondColor, thirdColor;
                                 for (var i = 0; i < JSON.parse(data).length; i++) {
@@ -769,7 +769,7 @@ function yearView() {
                             } else {
                                 $("#daysModal2 .card-reveal").attr("id", "card-day" + $(this).attr("id"));
                             }
-                            //Si se hace click en un día después de haber desplegado el reveal anteriormente, lo cierra para éste nuevo día clickado
+                            //Si se hace click en un día después de haber desplegado el reveal anteriormente, lo cierra para este nuevo día clicado
                             if ($("#daysModal2 .card-reveal").attr("style") == "display: block; transform: translateY(-100%);") {
                                 $("#closeCardReveal").click();
                             }
@@ -777,11 +777,11 @@ function yearView() {
                             $("#daysModal2").find("#card-title1").text(fullWeekDays[thisDate.weekday()] + " " + thisDate.format("D") + " de " + thisDate.format("MMMM") + " de " + thisDate.year());
                             $("#daysModal2").find("#card-title2").text(fullWeekDays[thisDate.weekday()] + " " + thisDate.format("D") + " de " + thisDate.format("MMMM") + " de " + thisDate.year());
                             queryDay($(this).attr("id").substr(8, $(this).attr("id").length));
-                            setTimeout(function() {$("#daysModal2").modal("open");},400);
+                            setTimeout(function () { $("#daysModal2").modal("open"); }, 400);
                         } else {
                             $("#roundedPreloader").show();
                             $("#daysModal2 .card-reveal").attr("id", "card-day" + $(this).attr("id").substr(8, $(this).attr("id").length));
-                            //Si se hace click en un día después de haber desplegado el reveal anteriormente, lo cierra para éste nuevo día clickado
+                            //Si se hace click en un día después de haber desplegado el reveal anteriormente, lo cierra para este nuevo día clicado
                             if ($("#daysModal2 .card-reveal").attr("style") == "display: block; transform: translateY(-100%);") {
                                 $("#closeCardReveal").click();
                             }
@@ -789,7 +789,7 @@ function yearView() {
                             $("#daysModal2").find("#card-title1").text(fullWeekDays[thisDate.weekday()] + " " + thisDate.format("D") + " de " + thisDate.format("MMMM") + " de " + thisDate.year());
                             $("#daysModal2").find("#card-title2").text(fullWeekDays[thisDate.weekday()] + " " + thisDate.format("D") + " de " + thisDate.format("MMMM") + " de " + thisDate.year());
                             queryDay($(this).attr("id").substr(8, $(this).attr("id").length));
-                            setTimeout(function() {$("#daysModal2").modal("open");}, 400);
+                            setTimeout(function () { $("#daysModal2").modal("open"); }, 400);
                         }
                     });
                     $("#bottomModal").modal("open");
@@ -853,12 +853,12 @@ function yearView() {
                 $("#yearChangeButton").off();
                 $("#yearChangeButton").click(function (event) {
                     if ($("#yearChangeInput").val() != $("#yearNumber").text()) {
-                        $.get("./src/funcs/funcs.php?yearChange=" + $("#yearChangeInput").val(), function () {}).done(function () {
-                                $.get("./src/funcs/funcs.php?weekChange=1-" + $("#yearChangeInput").val(), function() {}).done(function() {
-                                    hideYearInput();
-                                    yearView();
-                                });
+                        $.get("./src/funcs/funcs.php?yearChange=" + $("#yearChangeInput").val(), function () { }).done(function () {
+                            $.get("./src/funcs/funcs.php?weekChange=1-" + $("#yearChangeInput").val(), function () { }).done(function () {
+                                hideYearInput();
+                                yearView();
                             });
+                        });
                     } else {
                         hideYearInput();
                     }
@@ -876,8 +876,8 @@ function yearView() {
                 $("#nextButton").off();
                 $("#nextButton").click(function (event) {
                     $(".progress").fadeIn();
-                    $.get("./src/funcs/funcs.php?yearChange=" + (parseInt($("#yearNumber").text()) + 1), function () {}).done(function () {
-                            $.get("./src/funcs/funcs.php?weekChange=1-" + (parseInt($("#yearNumber").text()) + 1), function() {}).done(function() {
+                    $.get("./src/funcs/funcs.php?yearChange=" + (parseInt($("#yearNumber").text()) + 1), function () { }).done(function () {
+                        $.get("./src/funcs/funcs.php?weekChange=1-" + (parseInt($("#yearNumber").text()) + 1), function () { }).done(function () {
                             yearView();
                         });
                     });
@@ -886,8 +886,8 @@ function yearView() {
                 $("#prevButton").off();
                 $("#prevButton").click(function (event) {
                     $(".progress").fadeIn();
-                    $.get("./src/funcs/funcs.php?yearChange=" + (parseInt($("#yearNumber").text()) - 1), function () {}).done(function () {
-                            $.get("./src/funcs/funcs.php?weekChange=1-" + (parseInt($("#yearNumber").text()) - 1), function() {}).done(function() {
+                    $.get("./src/funcs/funcs.php?yearChange=" + (parseInt($("#yearNumber").text()) - 1), function () { }).done(function () {
+                        $.get("./src/funcs/funcs.php?weekChange=1-" + (parseInt($("#yearNumber").text()) - 1), function () { }).done(function () {
                             yearView();
                         });
                     });
@@ -898,8 +898,8 @@ function yearView() {
                 $("#resetButton").click(function (event) {
                     if (year != moment().year()) {
                         $(".progress").fadeIn();
-                        $.get("./src/funcs/funcs.php?yearChange=" + moment().year(), function () {}).done(function () {
-                                $.get("./src/funcs/funcs.php?weekChange=1-" + moment().year(), function() {}).done(function() {
+                        $.get("./src/funcs/funcs.php?yearChange=" + moment().year(), function () { }).done(function () {
+                            $.get("./src/funcs/funcs.php?weekChange=1-" + moment().year(), function () { }).done(function () {
                                 hideYearInput();
                                 yearView();
                             });
@@ -930,11 +930,11 @@ function monthView() {
     $("#month").fadeIn();
     $("#resetButton").attr("data-tooltip", "Volver al año y mes actual");
     $("#infoFeatureDiscovery").find("div").html("<h5>Mantén la tecla CTRL</h5><p>Para seleccionar solo las semanas</p>");
-    $.get("./src/funcs/funcs.php?monthRequest", function () {}).done(function (data) {
+    $.get("./src/funcs/funcs.php?monthRequest", function () { }).done(function (data) {
         month = parseInt(data);
-        $.get("./src/funcs/funcs.php?yearRequest", function () {}).done(function (data) {
+        $.get("./src/funcs/funcs.php?yearRequest", function () { }).done(function (data) {
             year = parseInt(data);
-            $.get("./src/funcs/funcs.php?adminRequest", function () {}).done(function (data) {
+            $.get("./src/funcs/funcs.php?adminRequest", function () { }).done(function (data) {
                 if (data == "true") {
                     $(".adminElements").show();
                 } else {
@@ -1007,7 +1007,7 @@ function monthView() {
                 monthViewAssignment();
                 //Después de todo el contenido, se genera el footer para evitar flickering
                 $("footer").append(footer);
-                $.get("./src/funcs/funcs.php?queryAll", function () {}).done(function (data) {
+                $.get("./src/funcs/funcs.php?queryAll", function () { }).done(function (data) {
                     var dates = JSON.parse(data);
                     var firstColor, secondColor;
                     for (var i = 0; i < dates.length; i++) {
@@ -1021,7 +1021,7 @@ function monthView() {
                                     break;
                                 case "single":
                                     //Dual color
-                                    //Sin razón aparente, utilizando .css() no funciona en éste caso particular, hay que usar .attr("style")
+                                    //Sin razón aparente, utilizando .css() no funciona en este caso particular, hay que usar .attr("style")
                                     $("#" + dates[i].date).css("background", "linear-gradient(135deg, " + firstColor + " 50%, " + colorTraductor(dates[i].color) + " 50%)");
                                     $("#" + dates[i].date).attr("data-color", "dual");
                                     secondColor = colorTraductor(dates[i].color);
@@ -1045,7 +1045,7 @@ function monthView() {
                     $("#resetButton").click(function (event) {
                         if (month != parseInt(moment().format("M")) || year != moment().year()) {
                             $(".progress").show();
-                            $.get("./src/funcs/funcs.php?yearChange=" + moment().year() + "&monthChange=" + moment().format("M"), function () {}).done(function () {
+                            $.get("./src/funcs/funcs.php?yearChange=" + moment().year() + "&monthChange=" + moment().format("M"), function () { }).done(function () {
                                 monthView();
                             });
                         }
@@ -1059,17 +1059,17 @@ function monthView() {
                                     html: 'Año bloqueado'
                                 });
                             } else {
-                                $.get("./src/funcs/funcs.php?monthChange=" + (parseInt(month) + 1), function () {}).done(function () {
+                                $.get("./src/funcs/funcs.php?monthChange=" + (parseInt(month) + 1), function () { }).done(function () {
                                     monthView();
                                 });
                             }
                         } else {
                             if (parseInt(month) == 12) {
-                                $.get("./src/funcs/funcs.php?monthChange=1&yearChange=" + (parseInt(year) + 1), function () {}).done(function () {
+                                $.get("./src/funcs/funcs.php?monthChange=1&yearChange=" + (parseInt(year) + 1), function () { }).done(function () {
                                     monthView();
                                 });
                             } else {
-                                $.get("./src/funcs/funcs.php?monthChange=" + (parseInt(month) + 1), function () {}).done(function () {
+                                $.get("./src/funcs/funcs.php?monthChange=" + (parseInt(month) + 1), function () { }).done(function () {
                                     monthView();
                                 });
                             }
@@ -1084,17 +1084,17 @@ function monthView() {
                                     html: 'Año bloqueado'
                                 });
                             } else {
-                                $.get("./src/funcs/funcs.php?monthChange=" + (parseInt(month) - 1), function () {}).done(function () {
+                                $.get("./src/funcs/funcs.php?monthChange=" + (parseInt(month) - 1), function () { }).done(function () {
                                     monthView();
                                 });
                             }
                         } else {
                             if (parseInt(month) == 1) {
-                                $.get("./src/funcs/funcs.php?monthChange=12&yearChange=" + (parseInt(year) - 1), function () {}).done(function () {
+                                $.get("./src/funcs/funcs.php?monthChange=12&yearChange=" + (parseInt(year) - 1), function () { }).done(function () {
                                     monthView();
                                 });
                             } else {
-                                $.get("./src/funcs/funcs.php?monthChange=" + (parseInt(month) - 1), function () {}).done(function () {
+                                $.get("./src/funcs/funcs.php?monthChange=" + (parseInt(month) - 1), function () { }).done(function () {
                                     monthView();
                                 });
                             }
@@ -1106,7 +1106,7 @@ function monthView() {
                         var thisDate = moment(parseInt($(this).attr("id")));
                         $("#roundedPreloader").show();
                         $("#daysModal2 .card-reveal").attr("id", "card-day" + $(this).attr("id"));
-                        //Si se hace click en un día después de haber desplegado el reveal anteriormente, lo cierra para éste nuevo día clickado
+                        //Si se hace click en un día después de haber desplegado el reveal anteriormente, lo cierra para este nuevo día clicado
                         if ($("#daysModal2 .card-reveal").attr("style") == "display: block; transform: translateY(-100%);") {
                             $("#closeCardReveal").click();
                         }
@@ -1121,12 +1121,12 @@ function monthView() {
                     $("#monthDropdown").find("a").click(function (event) {
                         var dropdownMonth = parseInt($(this).attr("id").substr(13, $(this).attr("id").length));
                         if (month != dropdownMonth) {
-                            $.get("./src/funcs/funcs.php?monthChange=" + dropdownMonth, function () {}).done(function () {
+                            $.get("./src/funcs/funcs.php?monthChange=" + dropdownMonth, function () { }).done(function () {
                                 monthView();
                             });
                         }
                     });
-                    $(".month-week-row").click(function(event) {
+                    $(".month-week-row").click(function (event) {
                         $("#roundedPreloader2").show();
                         var thisWeek, thisYear;
                         var count = 0;
@@ -1186,7 +1186,7 @@ function monthView() {
                                         count2++;
                                     }
                                 } else {
-                                var actual = $(this);
+                                    var actual = $(this);
                                     if ($(this).attr("id").substr(10, $(this).attr("id").length) == "1") {
                                         $("#bottomModal").find(".row").append("<div class='col custom7'><span class='days-on-week enabled' id='week-day" + moment($(this).find(".month-previous-days").eq(count3).text() + "-" + (month - 1) + "-" + year, "DD-MM-YYYY").valueOf() + "'>" + $(this).find(".month-previous-days").eq(count3).text() + "</span></div>");
                                         count3++;
@@ -1208,7 +1208,7 @@ function monthView() {
                             }
                         }
                         $("#bottomModal").find("span").each(function (index, value) {
-                            $.get("./src/funcs/funcs.php?queryDay=" + $(this).attr("id").substr(8, $(this).attr("id").length), function () {}).done(function (data) {
+                            $.get("./src/funcs/funcs.php?queryDay=" + $(this).attr("id").substr(8, $(this).attr("id").length), function () { }).done(function (data) {
                                 if (data != "[]") {
                                     var firstColor, secondColor, thirdColor;
                                     for (var i = 0; i < JSON.parse(data).length; i++) {
@@ -1250,7 +1250,7 @@ function monthView() {
                                 } else {
                                     $("#daysModal2 .card-reveal").attr("id", "card-day" + $(this).attr("id"));
                                 }
-                                //Si se hace click en un día después de haber desplegado el reveal anteriormente, lo cierra para éste nuevo día clickado
+                                //Si se hace click en un día después de haber desplegado el reveal anteriormente, lo cierra para este nuevo día clicado
                                 if ($("#daysModal2 .card-reveal").attr("style") == "display: block; transform: translateY(-100%);") {
                                     $("#closeCardReveal").click();
                                 }
@@ -1258,11 +1258,11 @@ function monthView() {
                                 $("#daysModal2").find("#card-title1").text(fullWeekDays[thisDate.weekday()] + " " + thisDate.format("D") + " de " + thisDate.format("MMMM") + " de " + thisDate.year());
                                 $("#daysModal2").find("#card-title2").text(fullWeekDays[thisDate.weekday()] + " " + thisDate.format("D") + " de " + thisDate.format("MMMM") + " de " + thisDate.year());
                                 queryDay($(this).attr("id").substr(8, $(this).attr("id").length));
-                                setTimeout(function() {$("#daysModal2").modal("open");},400);
+                                setTimeout(function () { $("#daysModal2").modal("open"); }, 400);
                             } else {
                                 $("#roundedPreloader").show();
                                 $("#daysModal2 .card-reveal").attr("id", "card-day" + $(this).attr("id").substr(8, $(this).attr("id").length));
-                                //Si se hace click en un día después de haber desplegado el reveal anteriormente, lo cierra para éste nuevo día clickado
+                                //Si se hace click en un día después de haber desplegado el reveal anteriormente, lo cierra para este nuevo día clicado
                                 if ($("#daysModal2 .card-reveal").attr("style") == "display: block; transform: translateY(-100%);") {
                                     $("#closeCardReveal").click();
                                 }
@@ -1270,7 +1270,7 @@ function monthView() {
                                 $("#daysModal2").find("#card-title1").text(fullWeekDays[thisDate.weekday()] + " " + thisDate.format("D") + " de " + thisDate.format("MMMM") + " de " + thisDate.year());
                                 $("#daysModal2").find("#card-title2").text(fullWeekDays[thisDate.weekday()] + " " + thisDate.format("D") + " de " + thisDate.format("MMMM") + " de " + thisDate.year());
                                 queryDay($(this).attr("id").substr(8, $(this).attr("id").length));
-                                setTimeout(function() {$("#daysModal2").modal("open");}, 400);
+                                setTimeout(function () { $("#daysModal2").modal("open"); }, 400);
                             }
                         });
                         $("#bottomModal").modal("open");
