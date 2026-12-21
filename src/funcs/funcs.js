@@ -1,14 +1,3 @@
-/**********************HTML escaping**********************/
-// Escapes text coming from the database before inserting it into HTML strings (prevents XSS)
-function escapeHtml(value) {
-    return String(value)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-}
-/**********************HTML escaping**********************/
 /**********************Global variables**********************/
 var footer =
     '<div class="page-footer red">' +
@@ -267,9 +256,9 @@ function queryDay(date) {
                             }
                         });
                         if (iteratedHours[0] == "1" && iteratedHours[iteratedHours.length - 1] == "24") {
-                            $("#eventsContainer").append("<div class='eventsViewEventAdmin events " + escapeHtml(JSON.parse(receivedData)[i].color) + "'><span><b>Título</b>: " + escapeHtml(JSON.parse(receivedData)[i].event) + "</span><span class='remove-event-button-container'><a id='remove-event-" + JSON.parse(receivedData)[i].id + "' class='btn-floating btn-small waves-effect waves-light red accent-4 tooltipped remove-event-button' data-position='left' data-tooltip='Eliminar evento'><i class='material-icons'>delete_forever</i></a><a id='edit-event-" + JSON.parse(receivedData)[i].id + "' data-edit='" + escapeHtml(JSON.stringify(JSON.parse(receivedData)[i])) + "' class='btn-floating btn-small waves-effect waves-light cyan lighten-1 tooltipped edit-event-button' data-position='right' data-tooltip='Editar evento'><i class='material-icons'>edit</i></a></span><span><b>Duración</b>: Todo el día</span></div>");
+                            $("#eventsContainer").append("<div class='eventsViewEventAdmin events " + JSON.parse(receivedData)[i].color + "'><span><b>Título</b>: " + JSON.parse(receivedData)[i].event + "</span><span class='remove-event-button-container'><a id='remove-event-" + JSON.parse(receivedData)[i].id + "' class='btn-floating btn-small waves-effect waves-light red accent-4 tooltipped remove-event-button' data-position='left' data-tooltip='Eliminar evento'><i class='material-icons'>delete_forever</i></a><a id='edit-event-" + JSON.parse(receivedData)[i].id + "' data-edit='" + JSON.stringify(JSON.parse(receivedData)[i]) + "' class='btn-floating btn-small waves-effect waves-light cyan lighten-1 tooltipped edit-event-button' data-position='right' data-tooltip='Editar evento'><i class='material-icons'>edit</i></a></span><span><b>Duración</b>: Todo el día</span></div>");
                         } else {
-                            $("#eventsContainer").append("<div class='eventsViewEventAdmin events " + escapeHtml(JSON.parse(receivedData)[i].color) + "'><span><b>Título</b>: " + escapeHtml(JSON.parse(receivedData)[i].event) + "</span><span class='remove-event-button-container'><a id='remove-event-" + JSON.parse(receivedData)[i].id + "' class='btn-floating btn-small waves-effect waves-light red accent-4 tooltipped remove-event-button' data-position='left' data-tooltip='Eliminar evento'><i class='material-icons'>delete_forever</i></a><a id='edit-event-" + JSON.parse(receivedData)[i].id + "' data-edit='" + escapeHtml(JSON.stringify(JSON.parse(receivedData)[i])) + "' class='btn-floating btn-small waves-effect waves-light cyan lighten-1 tooltipped edit-event-button' data-position='right' data-tooltip='Editar evento'><i class='material-icons'>edit</i></a></span><span><b>Duración</b>: " + iteratedHours[0] + ":00h - " + iteratedHours[iteratedHours.length - 1] + ":00h</span></div>");
+                            $("#eventsContainer").append("<div class='eventsViewEventAdmin events " + JSON.parse(receivedData)[i].color + "'><span><b>Título</b>: " + JSON.parse(receivedData)[i].event + "</span><span class='remove-event-button-container'><a id='remove-event-" + JSON.parse(receivedData)[i].id + "' class='btn-floating btn-small waves-effect waves-light red accent-4 tooltipped remove-event-button' data-position='left' data-tooltip='Eliminar evento'><i class='material-icons'>delete_forever</i></a><a id='edit-event-" + JSON.parse(receivedData)[i].id + "' data-edit='" + JSON.stringify(JSON.parse(receivedData)[i]) + "' class='btn-floating btn-small waves-effect waves-light cyan lighten-1 tooltipped edit-event-button' data-position='right' data-tooltip='Editar evento'><i class='material-icons'>edit</i></a></span><span><b>Duración</b>: " + iteratedHours[0] + ":00h - " + iteratedHours[iteratedHours.length - 1] + ":00h</span></div>");
                         }
                     }
                     $(".remove-event-button").off();
@@ -404,9 +393,9 @@ function queryDay(date) {
                             }
                         });
                         if (iteratedHours[0] == "1" && iteratedHours[iteratedHours.length - 1] == "24") {
-                            $("#eventsContainer").append("<div class='eventsViewEvent events " + escapeHtml(JSON.parse(receivedData)[i].color) + "'><span><b>Título</b>: " + escapeHtml(JSON.parse(receivedData)[i].event) + "</span></span><span><b>Duración</b>: Todo el día</span></div>");
+                            $("#eventsContainer").append("<div class='eventsViewEvent events " + JSON.parse(receivedData)[i].color + "'><span><b>Título</b>: " + JSON.parse(receivedData)[i].event + "</span></span><span><b>Duración</b>: Todo el día</span></div>");
                         } else {
-                            $("#eventsContainer").append("<div class='eventsViewEvent events " + escapeHtml(JSON.parse(receivedData)[i].color) + "'><span><b>Título</b>: " + escapeHtml(JSON.parse(receivedData)[i].event) + "</span></span><span><b>Duración</b>: " + iteratedHours[0] + ":00h - " + iteratedHours[iteratedHours.length - 1] + ":00h</span></div>");
+                            $("#eventsContainer").append("<div class='eventsViewEvent events " + JSON.parse(receivedData)[i].color + "'><span><b>Título</b>: " + JSON.parse(receivedData)[i].event + "</span></span><span><b>Duración</b>: " + iteratedHours[0] + ":00h - " + iteratedHours[iteratedHours.length - 1] + ":00h</span></div>");
                         }
                     }
                 }
