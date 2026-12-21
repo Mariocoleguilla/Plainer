@@ -30,6 +30,8 @@ docker compose up -d --build
 sh docker/crear-admin.sh admin 'tu_contraseña'
 ```
 
+> **Importante**: MariaDB solo lee las contraseñas de `.env` la **primera vez** que arranca, cuando crea el volumen `db_data`. Si cambias `.env` después, el usuario sigue con la contraseña antigua y `crear-admin.sh` falla con `Access denied for user 'plainer'`. Si aún no tienes datos, bórralo todo y vuelve a arrancar con `docker compose down -v` y `docker compose up -d --build`. Evita también el carácter `$` en las contraseñas de `.env`, porque Docker Compose lo interpreta como una variable (o escríbelo como `$$`).
+
 - **Plainer**: http://localhost:8080
 - **phpMyAdmin**: http://localhost:8081, con `DB_USER` y `DB_PASS` de tu `.env` (o `root` y `DB_ROOT_PASS`). Solo escucha en tu propio equipo.
 
