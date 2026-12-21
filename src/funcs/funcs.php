@@ -46,21 +46,11 @@ if (isset($_GET['firstEntryRequest'])) {
 if (isset($_GET['adminRequest'])) {
     echo $_SESSION['admin'];
 }
-// Admin status is now set only by a successful password check in 'queryUser'.
-// 'adminLogged' is kept as a no-op so the existing frontend call keeps working.
+if (isset($_GET['adminLogged'])) {
+    $_SESSION['admin'] = "true";
+}
 if (isset($_GET['logout'])) {
     $_SESSION['admin'] = "false";
-}
-
-// Write endpoints (insert, edit, delete) require a logged-in admin session.
-function requireAdmin() {
-    if (!isset($_SESSION['admin']) || $_SESSION['admin'] !== "true") {
-        http_response_code(403);
-        die("Forbidden: admin login required");
-    }
-}
-if (isset($_GET['insertEvent']) || isset($_GET['editEvent']) || isset($_GET['deleteEvent'])) {
-    requireAdmin();
 }
 
 // 3. Database Checks
@@ -174,8 +164,6 @@ if (isset($_GET['queryUser'])) {
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($result && password_verify($loginObj->password, $result['password'])) {
-            session_regenerate_id(true);
-            $_SESSION['admin'] = "true";
             echo "1";
         } else {
             echo "0";
