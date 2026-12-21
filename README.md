@@ -26,7 +26,7 @@ cp .env.example .env
 # Arranca la web, MariaDB y phpMyAdmin
 docker compose up -d --build
 
-# Crea el usuario administrador (espera unos 20 segundos a que MariaDB arranque)
+# Crea el usuario administrador (si MariaDB aún arranca, el script espera)
 sh docker/crear-admin.sh admin 'tu_contraseña'
 ```
 
